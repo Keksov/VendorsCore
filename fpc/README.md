@@ -8,6 +8,18 @@ SharedPasCore no longer carries shared FPC configs or bootstrap helpers. Product
 
 All Windows x64 helper scripts live under `scripts\win_x64`.
 
+## Current staged toolchain
+
+| | |
+|---|---|
+| Version | FPC 3.3.1 (`fpc -iVD` → `3.3.1 2026/11/20`) |
+| Source | `main` of https://gitlab.com/freepascal.org/fpc/source.git @ `ea5abcd3b757d87f7db67341120a430cc3a358af` (2026-11-20) |
+| Source snapshot | `fpc-main\sources-20261121.zip` |
+| Release | tag `fpc-3.3.1-20261120`, asset `fpc-main.zip` (Latest) |
+| Previous | tag `fpc-3.3.1` — `main` @ `fa235b07a324817568d1473711c761d96ad32d90` (2026-04-25) |
+
+The build scripts always take the tip of `main` at build time, so a rebuild produces a newer revision than the one above. A new toolchain gets its own dated tag (`fpc-3.3.1-YYYYMMDD` while the version stays 3.3.1). Plan and measurements of this upgrade: `MindWaveCore/docs/fpc-upgrade/`.
+
 ## Free Pascal 3.2.2 Windows Compiler Bundle (win32 and win64)
 **License**: GPL-2.0 / LGPL-2.1 (FPC)
 **Original**: https://sourceforge.net/projects/freepascal/files/Win32/3.2.2/
