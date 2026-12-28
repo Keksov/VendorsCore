@@ -14,11 +14,11 @@ All Windows x64 helper scripts live under `scripts\win_x64`.
 |---|---|
 | Version | FPC 3.3.1 (`fpc -iVD` → `3.3.1 2026/11/20`) |
 | Source | `main` of https://gitlab.com/freepascal.org/fpc/source.git @ `ea5abcd3b757d87f7db67341120a430cc3a358af` (2026-11-20) |
-| Source snapshot | `fpc-main\sources-20261121.zip` |
-| Release | tag `fpc-3.3.1-20261120`, asset `fpc-main.zip` (Latest) |
-| Previous | tag `fpc-3.3.1` — `main` @ `fa235b07a324817568d1473711c761d96ad32d90` (2026-04-25) |
+| Source snapshot | `fpc-main\sources-20261228.zip` |
+| Release | tag `fpc-3.3.1-20261120-o2`, asset `fpc-main.zip` (Latest); built with `RELEASE=1` |
+| Previous | tag `fpc-3.3.1-20261120` — the same revision built without `RELEASE=1` (unoptimized); tag `fpc-3.3.1` — `main` @ `fa235b07a324817568d1473711c761d96ad32d90` (2026-04-25) |
 
-By default the build scripts take the tip of `main` at build time, so a plain rebuild produces a newer revision than the one above; `fpc_main_build.bat --commit FULL_SHA` rebuilds a given revision. A new toolchain gets its own dated tag (`fpc-3.3.1-YYYYMMDD` while the version stays 3.3.1). Plan and measurements of this upgrade: `MindWaveCore/docs/fpc-upgrade/`.
+By default the build scripts take the tip of `main` at build time, so a plain rebuild produces a newer revision than the one above; `fpc_main_build.bat --commit FULL_SHA` rebuilds a given revision. A new toolchain gets its own tag, dated by the FPC revision (`fpc-3.3.1-YYYYMMDD` while the version stays 3.3.1); a different build of the same revision gets a suffix. Plans and measurements: `MindWaveCore/docs/fpc-upgrade/` (the revision), `MindWaveCore/docs/fpc-release-build/` (the optimized build).
 
 ## Free Pascal 3.2.2 Windows Compiler Bundle (win32 and win64)
 **License**: GPL-2.0 / LGPL-2.1 (FPC)
