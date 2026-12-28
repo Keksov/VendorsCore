@@ -20,6 +20,14 @@ if /I "%~1"=="--skip-pack" (
     goto :parse_args
 )
 
+if /I "%~1"=="--commit" (
+    if "%~2"=="" goto :usage
+    set "FPC_MAIN_FETCH_REF=%~2"
+    shift
+    shift
+    goto :parse_args
+)
+
 echo [fpc-main-build] Error: unknown argument %~1
 goto :usage
 
@@ -57,7 +65,7 @@ if errorlevel 1 (
 )
 
 echo [fpc-main-build] Building compiler cycle...
-"%GNUMAKE_EXE_ABS%" -C compiler cycle PP="%BOOTSTRAP_EXE_ABS%" BASEDIR="%FPC_MAIN_SOURCE_DIR_FWD%/compiler" CPU_TARGET=%FPC_TARGET_CPU% OS_TARGET=%FPC_TARGET_OS%
+"%GNUMAKE_EXE_ABS%" -C compiler cycle RELEASE=1 PP="%BOOTSTRAP_EXE_ABS%" BASEDIR="%FPC_MAIN_SOURCE_DIR_FWD%/compiler" CPU_TARGET=%FPC_TARGET_CPU% OS_TARGET=%FPC_TARGET_OS%
 if errorlevel 1 goto :build_fail
 
 if not exist "%NEW_FPC%" (
@@ -68,19 +76,19 @@ if not exist "%NEW_FPC%" (
 set "PATH=%FPC_MAIN_SOURCE_DIR_ABS%\compiler;%FPC_MAIN_SOURCE_DIR_ABS%\compiler\utils;%PATH%"
 
 echo [fpc-main-build] Building RTL...
-"%GNUMAKE_EXE_ABS%" -C rtl all PP="%NEW_FPC%" CPU_TARGET=%FPC_TARGET_CPU% OS_TARGET=%FPC_TARGET_OS%
+"%GNUMAKE_EXE_ABS%" -C rtl all RELEASE=1 PP="%NEW_FPC%" CPU_TARGET=%FPC_TARGET_CPU% OS_TARGET=%FPC_TARGET_OS%
 if errorlevel 1 goto :build_fail
 
 echo [fpc-main-build] Building packages...
-"%GNUMAKE_EXE_ABS%" -C packages all FPC="%NEW_FPC%" FPCFPMAKE="%NEW_FPC%" CPU_TARGET=%FPC_TARGET_CPU% OS_TARGET=%FPC_TARGET_OS%
+"%GNUMAKE_EXE_ABS%" -C packages all RELEASE=1 FPC="%NEW_FPC%" FPCFPMAKE="%NEW_FPC%" CPU_TARGET=%FPC_TARGET_CPU% OS_TARGET=%FPC_TARGET_OS%
 if errorlevel 1 goto :build_fail
 
 echo [fpc-main-build] Preparing installed package layout for utils...
-"%GNUMAKE_EXE_ABS%" -C packages install FPC="%NEW_FPC%" FPCFPMAKE="%NEW_FPC%" CPU_TARGET=%FPC_TARGET_CPU% OS_TARGET=%FPC_TARGET_OS% INSTALL_PREFIX="%SOURCE_PACKAGES_INSTALL_PREFIX%" INSTALL_BASEDIR="%SOURCE_PACKAGES_INSTALL_BASEDIR%" INSTALL_BINDIR="%SOURCE_PACKAGES_INSTALL_BINDIR%" INSTALL_UNITDIR="%SOURCE_PACKAGES_INSTALL_UNITDIR%"
+"%GNUMAKE_EXE_ABS%" -C packages install RELEASE=1 FPC="%NEW_FPC%" FPCFPMAKE="%NEW_FPC%" CPU_TARGET=%FPC_TARGET_CPU% OS_TARGET=%FPC_TARGET_OS% INSTALL_PREFIX="%SOURCE_PACKAGES_INSTALL_PREFIX%" INSTALL_BASEDIR="%SOURCE_PACKAGES_INSTALL_BASEDIR%" INSTALL_BINDIR="%SOURCE_PACKAGES_INSTALL_BINDIR%" INSTALL_UNITDIR="%SOURCE_PACKAGES_INSTALL_UNITDIR%"
 if errorlevel 1 goto :build_fail
 
 echo [fpc-main-build] Building utils...
-"%GNUMAKE_EXE_ABS%" -C utils all PP="%NEW_FPC%" CPU_TARGET=%FPC_TARGET_CPU% OS_TARGET=%FPC_TARGET_OS%
+"%GNUMAKE_EXE_ABS%" -C utils all RELEASE=1 PP="%NEW_FPC%" CPU_TARGET=%FPC_TARGET_CPU% OS_TARGET=%FPC_TARGET_OS%
 if errorlevel 1 goto :build_fail
 
 if not exist "%NEW_FPCMAKE%" (
@@ -104,22 +112,26 @@ if errorlevel 1 (
 )
 
 echo [fpc-main-build] Installing compiler into stage dir...
-"%GNUMAKE_EXE_ABS%" -C compiler install FPC="%NEW_FPC%" PP="%NEW_FPC%" CPU_TARGET=%FPC_TARGET_CPU% OS_TARGET=%FPC_TARGET_OS% INSTALL_PREFIX="%FPC_MAIN_STAGE_DIR_ABS%"
+"%GNUMAKE_EXE_ABS%" -C compiler install RELEASE=1 FPC="%NEW_FPC%" PP="%NEW_FPC%" CPU_TARGET=%FPC_TARGET_CPU% OS_TARGET=%FPC_TARGET_OS% INSTALL_PREFIX="%FPC_MAIN_STAGE_DIR_ABS%"
 if errorlevel 1 goto :build_fail
 
 echo [fpc-main-build] Installing RTL into stage dir...
-"%GNUMAKE_EXE_ABS%" -C rtl install PP="%NEW_FPC%" FPCMAKE="%NEW_FPCMAKE%" CPU_TARGET=%FPC_TARGET_CPU% OS_TARGET=%FPC_TARGET_OS% INSTALL_PREFIX="%FPC_MAIN_STAGE_DIR_ABS%"
+"%GNUMAKE_EXE_ABS%" -C rtl install RELEASE=1 PP="%NEW_FPC%" FPCMAKE="%NEW_FPCMAKE%" CPU_TARGET=%FPC_TARGET_CPU% OS_TARGET=%FPC_TARGET_OS% INSTALL_PREFIX="%FPC_MAIN_STAGE_DIR_ABS%"
 if errorlevel 1 goto :build_fail
 
 echo [fpc-main-build] Installing packages into stage dir...
-"%GNUMAKE_EXE_ABS%" -C packages install FPC="%NEW_FPC%" FPCFPMAKE="%NEW_FPC%" FPCMAKE="%NEW_FPCMAKE%" CPU_TARGET=%FPC_TARGET_CPU% OS_TARGET=%FPC_TARGET_OS% INSTALL_PREFIX="%FPC_MAIN_STAGE_DIR_ABS%"
+"%GNUMAKE_EXE_ABS%" -C packages install RELEASE=1 FPC="%NEW_FPC%" FPCFPMAKE="%NEW_FPC%" FPCMAKE="%NEW_FPCMAKE%" CPU_TARGET=%FPC_TARGET_CPU% OS_TARGET=%FPC_TARGET_OS% INSTALL_PREFIX="%FPC_MAIN_STAGE_DIR_ABS%"
 if errorlevel 1 goto :build_fail
 
 echo [fpc-main-build] Installing utils into stage dir...
-"%GNUMAKE_EXE_ABS%" -C utils install PP="%NEW_FPC%" CPU_TARGET=%FPC_TARGET_CPU% OS_TARGET=%FPC_TARGET_OS% INSTALL_PREFIX="%FPC_MAIN_STAGE_DIR_ABS%"
+"%GNUMAKE_EXE_ABS%" -C utils install RELEASE=1 PP="%NEW_FPC%" CPU_TARGET=%FPC_TARGET_CPU% OS_TARGET=%FPC_TARGET_OS% INSTALL_PREFIX="%FPC_MAIN_STAGE_DIR_ABS%"
 if errorlevel 1 goto :build_fail
 
 popd >nul
+
+rem Without RELEASE=1 the makefiles add no -O2 and the build still succeeds, so check before replacing fpc-main.
+powershell -NoProfile -ExecutionPolicy Bypass -File ".\fpc_check_release.ps1" -UnitsDir "%FPC_MAIN_STAGE_DIR_ABS%\units\%FPC_TARGET_SUFFIX%"
+if errorlevel 1 goto :fail
 
 if exist "%FPC_BIN_TARGET_DIR_ABS%" rd /s /q "%FPC_BIN_TARGET_DIR_ABS%" >nul 2>nul
 if errorlevel 1 (
@@ -201,7 +213,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-git fetch --depth 1 origin "%FPC_MAIN_SOURCE_REF%"
+git fetch --depth 1 origin "%FPC_MAIN_FETCH_REF%"
 if errorlevel 1 goto :update_main_source_tree_fail
 
 set "FPC_MAIN_FETCH_HEAD="
@@ -259,7 +271,7 @@ if %ROBOCOPY_EXIT% geq 8 (
 exit /b 0
 
 :usage
-echo Usage: fpc_main_build.bat [--skip-pack]
+echo Usage: fpc_main_build.bat [--skip-pack] [--commit FULL_SHA]
 goto :fail
 
 :build_fail

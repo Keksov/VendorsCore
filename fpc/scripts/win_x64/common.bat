@@ -19,6 +19,7 @@ set "FPC_GIT_HTTPS_URL=https://gitlab.com/freepascal.org/fpc/source.git"
 set "FPC_BOOTSTRAP_SOURCE_REF=release_3_2_2"
 set "FPC_BOOTSTRAP_SOURCE_DIR=%SOURCES_DIR%\3.2.2"
 set "FPC_MAIN_SOURCE_REF=main"
+if not defined FPC_MAIN_FETCH_REF set "FPC_MAIN_FETCH_REF=%FPC_MAIN_SOURCE_REF%"
 set "FPC_MAIN_SOURCE_DIR=%SOURCES_DIR%\main"
 
 if not defined RELEASE_REPO set "RELEASE_REPO=Keksov/VendorsCore"

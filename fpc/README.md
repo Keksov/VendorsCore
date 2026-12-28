@@ -18,7 +18,7 @@ All Windows x64 helper scripts live under `scripts\win_x64`.
 | Release | tag `fpc-3.3.1-20261120`, asset `fpc-main.zip` (Latest) |
 | Previous | tag `fpc-3.3.1` — `main` @ `fa235b07a324817568d1473711c761d96ad32d90` (2026-04-25) |
 
-The build scripts always take the tip of `main` at build time, so a rebuild produces a newer revision than the one above. A new toolchain gets its own dated tag (`fpc-3.3.1-YYYYMMDD` while the version stays 3.3.1). Plan and measurements of this upgrade: `MindWaveCore/docs/fpc-upgrade/`.
+By default the build scripts take the tip of `main` at build time, so a plain rebuild produces a newer revision than the one above; `fpc_main_build.bat --commit FULL_SHA` rebuilds a given revision. A new toolchain gets its own dated tag (`fpc-3.3.1-YYYYMMDD` while the version stays 3.3.1). Plan and measurements of this upgrade: `MindWaveCore/docs/fpc-upgrade/`.
 
 ## Free Pascal 3.2.2 Windows Compiler Bundle (win32 and win64)
 **License**: GPL-2.0 / LGPL-2.1 (FPC)
@@ -115,6 +115,20 @@ fpc_main_build.bat --skip-pack
 ```
 
 Use `--skip-pack` when you only need the local `fpc-main` directory and do not want to regenerate the outer release archive yet.
+
+```bat
+fpc_main_build.bat --commit ea5abcd3b757d87f7db67341120a430cc3a358af
+```
+
+Use `--commit` with a full SHA to rebuild a known revision instead of the tip of `main`.
+
+Every `make` call passes `RELEASE=1`. The FPC makefiles add `-O2` only then; without it the compiler, RTL and packages build without errors but unoptimized. Before replacing `fpc-main` the script runs `fpc_check_release.ps1`, which reads the release flag from every `.ppu` and fails the build if a unit lacks it. To check an installed toolchain:
+
+```bat
+powershell -NoProfile -ExecutionPolicy Bypass -File .\fpc_check_release.ps1 -UnitsDir ..\..\fpc-main\units\x86_64-win64
+```
+
+The flag records `-Ur`, which the makefiles set together with `-O2`; the optimization level itself is not stored in a `.ppu`.
 
 ### 3. Prepare only the bootstrap compiler
 

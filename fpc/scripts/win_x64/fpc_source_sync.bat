@@ -78,7 +78,8 @@ if exist "%SYNC_DIR%" (
 echo [fpc-source-sync] Cloning %SYNC_KIND% sources...
 git clone --depth 1 --branch "%SYNC_REF%" "%FPC_GIT_HTTPS_URL%" "%SYNC_DIR%"
 if errorlevel 1 goto :fail
-goto :success
+if /I not "%SYNC_KIND%"=="main" goto :success
+if /I "%FPC_MAIN_FETCH_REF%"=="%SYNC_REF%" goto :success
 
 :update_existing
 pushd "%SYNC_DIR%" >nul
@@ -104,11 +105,11 @@ if /I "%SYNC_KIND%"=="bootstrap" (
     git reset --hard "%SYNC_REF%"
     if errorlevel 1 goto :update_fail
 ) else (
-    git fetch --depth 1 origin "%SYNC_REF%"
+    git fetch --depth 1 origin "%FPC_MAIN_FETCH_REF%"
     if errorlevel 1 goto :update_fail
     git checkout -f "%SYNC_REF%"
     if errorlevel 1 goto :update_fail
-    git reset --hard "origin/%SYNC_REF%"
+    git reset --hard FETCH_HEAD
     if errorlevel 1 goto :update_fail
 )
 
