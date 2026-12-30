@@ -18,7 +18,7 @@ for %%I in ("..\..\common\win\release_asset_download.bat") do set "RELEASE_ASSET
 for %%I in ("..\..\common\win\release_asset_digest.bat") do set "RELEASE_ASSET_DIGEST=%%~fI"
 for %%I in ("..\..\common\win\verify_hash.bat") do set "VERIFY_HASH_HELPER=%%~fI"
 set "DOWNLOAD_DIR=downloads"
-set "UNZIP_SCRIPT=unzip.bat"
+set "UNZIP_SCRIPT=.\unzip.bat"
 set "SDK_ZIP_PATH=%DOWNLOAD_DIR%\%SDK_ZIP_NAME%"
 set "SDK_FALLBACK_DIGEST_PATH=%DOWNLOAD_DIR%\%SDK_ZIP_NAME%.digest"
 set "SDK_RELEASE_DIGEST_PATH=%DOWNLOAD_DIR%\%SDK_ZIP_NAME%.release.digest"
