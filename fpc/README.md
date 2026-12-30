@@ -6,7 +6,7 @@ This is the canonical location of the repository FPC workflow. The staged compil
 
 SharedPasCore no longer carries shared FPC configs or bootstrap helpers. Product-local compiler configs should live next to each product's own `build_x64.bat` entry point.
 
-All Windows x64 helper scripts live under `scripts\win_x64`.
+All Windows x64 helper scripts live under `scripts\win_x64`. Linux x86_64 and macOS arm64 have one script, `scripts/fpc-build.ts` — see «Linux and macOS» below.
 
 ## Current staged toolchain
 
@@ -276,6 +276,26 @@ gnumake_download.bat
 fpc_bootstrap_build.bat
 fpc_main_build.bat --skip-pack
 ```
+
+## Linux and macOS
+
+`scripts/fpc-build.ts` builds the same revision with the same layout (`bin/<target>`, `units/<target>`) natively on Linux x86_64 and on macOS arm64. It downloads nothing: both inputs are local files whose sha256 is pinned in the script, and a missing one is named together with its place and origin.
+
+| Input | Place |
+|---|---|
+| `fpc-main-src-ea5abcd3.tar.gz` — the sources, `git archive` with LF line ends | `work/release-assets` |
+| `fpc-3.2.2.x86_64-linux.tar` or `fpc-3.2.2.aarch64-darwin.tar` — the official bootstrap; FPC `main` accepts exactly 3.2.2 | `downloads` |
+
+```sh
+bun fpc-build.ts                       # build, check, pack
+bun fpc-build.ts --check-units DIR     # only the RELEASE=1 check of an existing units folder
+```
+
+The result is `work/release-assets/fpc-main-linux-x86_64.tar.gz` or `fpc-main-darwin-aarch64.tar.gz`, holding `fpc-main/`; the script does not touch an installed `fpc-main`. Before packing it checks that every `.ppu` carries the release flag, that every build of the compiler in make's log has `-O2`, and that `fpc` answers the pinned version and target. The sources, the bootstrap and make's log stay in `work/build-<target>` until the next run. Exit codes are listed at the top of the script.
+
+An installed toolchain has no `fpc.cfg`: a project is built with `-n` and its own config.
+
+Tests: `bun test` in `scripts`.
 
 ## Workflow Tests
 
