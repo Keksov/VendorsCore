@@ -33,34 +33,24 @@ set "ARCHIVE_PATH=%ARCHIVE_CACHE_DIR%\%FPC_MAIN_ARCHIVE_NAME%"
 set "ARCHIVE_DIGEST_PATH=%ARCHIVE_PATH%.digest"
 set "EXTRACT_DIR=%WORK_DIR%\release-setup"
 
-if /I "%RELEASE_REF%"=="latest" (
-    call ".\release_asset_digest.bat" --asset "%FPC_MAIN_ARCHIVE_NAME%" --out "%ARCHIVE_DIGEST_PATH%" --latest
-    if errorlevel 1 goto :fail
-    call :load_expected_digest "%ARCHIVE_DIGEST_PATH%"
-    if errorlevel 1 goto :fail
-    if exist "%ARCHIVE_PATH%" (
-        call ".\verify_hash.bat" "fpc-release-setup" "%ARCHIVE_PATH%" "%ARCHIVE_DIGEST_ALGORITHM%" "%ARCHIVE_DIGEST_HASH%" "%FPC_MAIN_ARCHIVE_NAME%"
-        if errorlevel 1 (
-            echo [fpc-release-setup] Cached archive failed integrity verification. Re-downloading...
-            del /f /q "%ARCHIVE_PATH%" >nul 2>nul
-        )
-    )
-    call ".\release_asset_download.bat" --asset "%FPC_MAIN_ARCHIVE_NAME%" --out "%ARCHIVE_PATH%" --latest
-) else (
-    call ".\release_asset_digest.bat" --asset "%FPC_MAIN_ARCHIVE_NAME%" --out "%ARCHIVE_DIGEST_PATH%" --tag "%RELEASE_REF%"
-    if errorlevel 1 goto :fail
-    call :load_expected_digest "%ARCHIVE_DIGEST_PATH%"
-    if errorlevel 1 goto :fail
-    if exist "%ARCHIVE_PATH%" (
-        call ".\verify_hash.bat" "fpc-release-setup" "%ARCHIVE_PATH%" "%ARCHIVE_DIGEST_ALGORITHM%" "%ARCHIVE_DIGEST_HASH%" "%FPC_MAIN_ARCHIVE_NAME%"
-        if errorlevel 1 (
-            echo [fpc-release-setup] Cached archive failed integrity verification. Re-downloading...
-            del /f /q "%ARCHIVE_PATH%" >nul 2>nul
-        )
-    )
-    call ".\release_asset_download.bat" --asset "%FPC_MAIN_ARCHIVE_NAME%" --out "%ARCHIVE_PATH%" --tag "%RELEASE_REF%"
-)
+set "REF_ARGS=--tag "%RELEASE_REF%""
+if /I "%RELEASE_REF%"=="latest" set "REF_ARGS=--latest"
 
+call ".\release_asset_digest.bat" --asset "%FPC_MAIN_ARCHIVE_NAME%" --out "%ARCHIVE_DIGEST_PATH%" %REF_ARGS%
+if errorlevel 1 goto :fail
+call :load_expected_digest "%ARCHIVE_DIGEST_PATH%"
+if errorlevel 1 goto :fail
+
+rem Not inside a parenthesised block: cmd expands the variables of a whole block before its first line runs, and the
+rem digest just loaded would still be empty there -- the cached archive never passed and was downloaded again each time.
+if not exist "%ARCHIVE_PATH%" goto :download_archive
+call ".\verify_hash.bat" "fpc-release-setup" "%ARCHIVE_PATH%" "%ARCHIVE_DIGEST_ALGORITHM%" "%ARCHIVE_DIGEST_HASH%" "%FPC_MAIN_ARCHIVE_NAME%"
+if not errorlevel 1 goto :download_archive
+echo [fpc-release-setup] Cached archive failed integrity verification. Re-downloading...
+del /f /q "%ARCHIVE_PATH%" >nul 2>nul
+
+:download_archive
+call ".\release_asset_download.bat" --asset "%FPC_MAIN_ARCHIVE_NAME%" --out "%ARCHIVE_PATH%" %REF_ARGS%
 if errorlevel 1 (
     echo [fpc-release-setup] Error: %FPC_MAIN_ARCHIVE_NAME% is not available in release ref %RELEASE_REF%.
     echo [fpc-release-setup] Hint: publish the asset to GitHub Releases or run fpc_main_build.bat.
