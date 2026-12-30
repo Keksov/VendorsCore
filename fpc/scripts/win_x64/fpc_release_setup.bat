@@ -10,7 +10,7 @@ if errorlevel 1 (
 call ".\common.bat"
 
 set "RELEASE_REF=%FPC_MAIN_RELEASE_REF%"
-set "CACHE_REF=latest"
+set "CACHE_REF=%RELEASE_REF%"
 
 :parse_args
 if "%~1"=="" goto :args_done

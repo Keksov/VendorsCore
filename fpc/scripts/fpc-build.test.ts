@@ -7,7 +7,7 @@ import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import {
   arrangeAsWin64, checkCompilerLog, checkNoLocalPaths, checkPackages, checkUnits, inputPath, inputProblem, isReleaseUnit, neutralDescription,
-  REQUIRED_PACKAGES, REVISION, SOURCES, TARGETS, type Input,
+  REQUIRED_PACKAGES, RELEASE_URL, REVISION, SOURCES, TARGETS, type Input,
 } from "./fpc-build.ts"
 
 const dir = mkdtempSync(join(tmpdir(), "fpc-build-"))
@@ -146,6 +146,11 @@ describe("inputs", () => {
     expect(readme).toContain(`\`fpc -iVD\` → \`${REVISION.version}\``)
     expect(SOURCES.file).toContain(REVISION.commit.slice(0, 8))
     expect(new Date(REVISION.epoch * 1000).toISOString().slice(0, 10).replaceAll("-", "/")).toBe(REVISION.version.split(" ")[1] ?? "")
+  })
+
+  test("Windows takes the same release: common.bat names its tag, not the latest one", () => {
+    const common = readFileSync(resolve(import.meta.dir, "win_x64", "common.bat"), "utf8")
+    expect(/FPC_MAIN_RELEASE_REF=([^"]+)"/u.exec(common)?.[1]).toBe(RELEASE_URL.split("/").at(-1))
   })
 
   test("two platforms, assets named as the plan has it (LMX-D2)", () => {

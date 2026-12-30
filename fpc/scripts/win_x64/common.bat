@@ -25,7 +25,8 @@ set "FPC_MAIN_SOURCE_DIR=%SOURCES_DIR%\main"
 if not defined RELEASE_REPO set "RELEASE_REPO=Keksov/VendorsCore"
 set "RELEASE_DOWNLOAD_BASE_URL=https://github.com/%RELEASE_REPO%/releases/download"
 if not defined FPC_BOOTSTRAP_RELEASE_TAG set "FPC_BOOTSTRAP_RELEASE_TAG=fpc-bootstrap"
-if not defined FPC_MAIN_RELEASE_REF set "FPC_MAIN_RELEASE_REF=latest"
+rem The release fpc-build.ts takes for Linux and macOS too (its RELEASE_URL; fpc-build.test.ts compares the two).
+if not defined FPC_MAIN_RELEASE_REF set "FPC_MAIN_RELEASE_REF=fpc-3.3.1-20261120-o2"
 if not defined HTTP_RETRY_ATTEMPTS set "HTTP_RETRY_ATTEMPTS=5"
 if not defined HTTP_RETRY_DELAY_SECONDS set "HTTP_RETRY_DELAY_SECONDS=5"
 
