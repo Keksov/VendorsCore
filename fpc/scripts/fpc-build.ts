@@ -280,6 +280,10 @@ const build = async (aTarget: Target): Promise<void> => {
       const path = join(descriptions, file)
       writeFileSync(path, neutralDescription(readFileSync(path, "utf8"), sources))
     }
+    // The linker of macOS writes into a library the full path it was linked at; the tool signs the changed file anew.
+    for (const file of filesUnder(binDir).filter((aFile) => aFile.endsWith(".dylib"))) {
+      answer("install_name_tool", "-id", `@rpath/${file}`, join(binDir, file))
+    }
     checkNoLocalPaths(stage, [FPC_DIR, homedir()])
     const lines = checkCompilerLog(readFileSync(logPath, "utf8"))
     const units = checkUnits(join(stage, "units", aTarget.name))
