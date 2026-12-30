@@ -6,8 +6,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import {
-  arrangeAsWin64, checkCompilerLog, checkPackages, checkUnits, inputPath, inputProblem, isReleaseUnit, REQUIRED_PACKAGES, REVISION, SOURCES,
-  TARGETS, type Input,
+  arrangeAsWin64, checkCompilerLog, checkNoLocalPaths, checkPackages, checkUnits, inputPath, inputProblem, isReleaseUnit, neutralDescription,
+  REQUIRED_PACKAGES, REVISION, SOURCES, TARGETS, type Input,
 } from "./fpc-build.ts"
 
 const dir = mkdtempSync(join(tmpdir(), "fpc-build-"))
@@ -103,6 +103,29 @@ describe("the layout of win64", () => {
     const all = Object.fromEntries(REQUIRED_PACKAGES.map((aName) => [`${aName}/a.ppu`, unit(0x10)]))
     expect(() => checkPackages(unitsDir("packages", all))).not.toThrow()
     expect(() => checkPackages(unitsDir("rtl-only", { "rtl/system.ppu": unit(0x10), "fcl-json/readme": byte }))).toThrow(/rtl-extra.*fcl-json/u)
+  })
+})
+
+describe("the archive is the same on every build and names no machine", () => {
+  const description = (aTime: number, aHome: string): string => [
+    "Name=fcl-web", "Version=3.3.1", `Checksum=${aTime}`, `SourcePath=${aHome}/src/packages/fcl-web/`,
+    "FPMakeOptions=-o -O2 -o -Fl/usr/lib/gcc/x86_64-linux-gnu/13", `Depends=rtl,fcl-base|${aTime + 1},httpd24|${aTime + 2}`, "",
+  ].join("\n")
+
+  test("a package description loses the time and the folder of its build and nothing else", () => {
+    const one = neutralDescription(description(1798614772, "/home/a"), "/home/a/src")
+    expect(one).toBe(neutralDescription(description(1798615145, "/Users/b"), "/Users/b/src"))
+    expect(one.split("\n")).toEqual([
+      "Name=fcl-web", "Version=3.3.1", `Checksum=${REVISION.epoch}`, "SourcePath=packages/fcl-web/",
+      "FPMakeOptions=-o -O2 -o -Fl/usr/lib/gcc/x86_64-linux-gnu/13", `Depends=rtl,fcl-base|${REVISION.epoch},httpd24|${REVISION.epoch}`, "",
+    ])
+  })
+
+  test("a binary that names the home folder is refused", () => {
+    const bytes = (aText: string): Uint8Array => new TextEncoder().encode(aText)
+    const root = unitsDir("paths", { "bin/fpc": bytes("\0/usr/lib\0"), "bin/lib.dylib": bytes("\0/Users/someone/x\0") })
+    expect(() => checkNoLocalPaths(root, ["/home/other"])).not.toThrow()
+    expect(() => checkNoLocalPaths(root, ["/home/other", "/Users/someone"])).toThrow(/1 files.*lib\.dylib/u)
   })
 })
 

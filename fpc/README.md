@@ -291,7 +291,7 @@ bun fpc-build.ts                       # build, check, pack
 bun fpc-build.ts --check-units DIR     # only the RELEASE=1 check of an existing units folder
 ```
 
-The result is `work/release-assets/fpc-main-linux-x86_64.tar.gz` or `fpc-main-darwin-aarch64.tar.gz`, holding `fpc-main/`; the script does not touch an installed `fpc-main`. Before packing it checks that every `.ppu` carries the release flag, that every build of the compiler in make's log has `-O2`, and that `fpc` answers the pinned version and target. The sources, the bootstrap and make's log stay in `work/build-<target>` until the next run. Exit codes are listed at the top of the script.
+The result is `work/release-assets/fpc-main-linux-x86_64.tar.gz` or `fpc-main-darwin-aarch64.tar.gz`, holding `fpc-main/`; the script does not touch an installed `fpc-main`. Before packing it checks that every `.ppu` carries the release flag, that every build of the compiler in make's log has `-O2`, that the packages our products use are there, that no file names a folder of the building machine, and that `fpc` answers the pinned version and target. Two builds on one machine give the same archive, byte for byte. The sources, the bootstrap and make's log stay in `work/build-<target>` until the next run. Exit codes are listed at the top of the script.
 
 An installed toolchain has no `fpc.cfg`: a project is built with `-n` and its own config.
 

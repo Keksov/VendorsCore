@@ -11,7 +11,7 @@
 import { spawnSync } from "node:child_process"
 import { createHash } from "node:crypto"
 import { closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs"
-import { availableParallelism } from "node:os"
+import { availableParallelism, homedir } from "node:os"
 import { dirname, join, relative, resolve } from "node:path"
 
 const FPC_DIR = resolve(import.meta.dir, "..")
@@ -189,6 +189,24 @@ export const arrangeAsWin64 = (aPrefix: string, aStage: string, aTarget: Pick<Ta
   }
 }
 
+/**
+ * A package description (.fpm) made the same for every build: its "checksums", own and of the packages it depends on, are the
+ * time of the build, and its SourcePath is a folder of the building machine. Nothing else in the toolchain differs from build to build.
+ */
+export const neutralDescription = (aText: string, aSourcesDir: string): string =>
+  aText.replace(/^Checksum=\d+$/mu, `Checksum=${REVISION.epoch}`)
+    .replace(/^Depends=.*$/mu, (aLine) => aLine.replace(/\|\d+(?=,|$)/gu, `|${REVISION.epoch}`))
+    .replaceAll(`${aSourcesDir}/`, "")
+
+/** The archive is published: a path of the building machine, with the name of its user, must not be in it. */
+export const checkNoLocalPaths = (aDir: string, aPaths: readonly string[]): void => {
+  const found = filesUnder(aDir).filter((aFile) => {
+    const bytes = readFileSync(join(aDir, aFile))
+    return aPaths.some((aPath) => bytes.includes(aPath))
+  })
+  if (found.length > 0) throw new Error(`${found.length} files name a folder of this machine: ${found.slice(0, 5).join(", ")}`)
+}
+
 /** The one line a command prints. */
 const answer = (aCommand: string, ...aArgs: readonly string[]): string => {
   const run = spawnSync(aCommand, [...aArgs], { encoding: "utf8" })
@@ -257,6 +275,12 @@ const build = async (aTarget: Target): Promise<void> => {
   try {
     arrangeAsWin64(prefix, stage, aTarget)
     const binDir = join(stage, "bin", aTarget.name)
+    const descriptions = join(stage, "fpmkinst", aTarget.name)
+    for (const file of filesUnder(descriptions)) {
+      const path = join(descriptions, file)
+      writeFileSync(path, neutralDescription(readFileSync(path, "utf8"), sources))
+    }
+    checkNoLocalPaths(stage, [FPC_DIR, homedir()])
     const lines = checkCompilerLog(readFileSync(logPath, "utf8"))
     const units = checkUnits(join(stage, "units", aTarget.name))
     checkPackages(join(stage, "units", aTarget.name))
