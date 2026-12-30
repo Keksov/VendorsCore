@@ -149,6 +149,6 @@ describe("inputs", () => {
   })
 
   test("two platforms, assets named as the plan has it (LMX-D2)", () => {
-    expect(Object.values(TARGETS).map((aTarget) => aTarget.asset)).toEqual(["fpc-main-linux-x86_64.tar.gz", "fpc-main-darwin-aarch64.tar.gz"])
+    expect(Object.values(TARGETS).map((aTarget) => aTarget.archive.file)).toEqual(["fpc-main-linux-x86_64.tar.gz", "fpc-main-darwin-aarch64.tar.gz"])
   })
 })

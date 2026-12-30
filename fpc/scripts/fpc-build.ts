@@ -41,11 +41,15 @@ export const SOURCES: Input = {
 }
 const SOURCES_ROOT = "fpc-main-src-ea5abcd3"
 
+/** The release of the win64 toolchain of the same revision, built with RELEASE=1 too. */
+export const RELEASE_URL = "https://github.com/Keksov/VendorsCore/releases/download/fpc-3.3.1-20261120-o2"
+
 export interface Target {
   /** FPC's own name: bin/<name>, units/<name>. */
   readonly name: string
   readonly compiler: string
-  readonly asset: string
+  /** What this script makes; fpc-install.ts takes no other file. A new build of it means a new sha256 here. */
+  readonly archive: Input
   readonly bootstrap: Input
   /** The archives inside the bootstrap one, outermost first; the last holds bin/ and lib/fpc/3.2.2/. */
   readonly nested: readonly string[]
@@ -55,7 +59,12 @@ export const TARGETS: Readonly<Record<string, Target>> = {
   "linux-x64": {
     name: "x86_64-linux",
     compiler: "ppcx64",
-    asset: "fpc-main-linux-x86_64.tar.gz",
+    archive: {
+      file: "fpc-main-linux-x86_64.tar.gz",
+      dir: "work/release-assets",
+      sha256: "c1b4ce728c9a6011f04ae8bf8219eddf2fcfdd99153203877ba85859f715fb30",
+      origin: `${RELEASE_URL}/fpc-main-linux-x86_64.tar.gz`,
+    },
     bootstrap: {
       file: "fpc-3.2.2.x86_64-linux.tar",
       dir: "downloads",
@@ -67,7 +76,12 @@ export const TARGETS: Readonly<Record<string, Target>> = {
   "darwin-arm64": {
     name: "aarch64-darwin",
     compiler: "ppca64",
-    asset: "fpc-main-darwin-aarch64.tar.gz",
+    archive: {
+      file: "fpc-main-darwin-aarch64.tar.gz",
+      dir: "work/release-assets",
+      sha256: "72a385534fbd5d3ca66b673a963699c26327bf22b767a81d6e9d87a990337483",
+      origin: `${RELEASE_URL}/fpc-main-darwin-aarch64.tar.gz`,
+    },
     bootstrap: {
       file: "fpc-3.2.2.aarch64-darwin.tar",
       dir: "downloads",
@@ -297,11 +311,12 @@ const build = async (aTarget: Target): Promise<void> => {
     throw error instanceof Failure ? error : new Failure(5, error instanceof Error ? error.message : String(error))
   }
 
-  pack(stage, join(FPC_DIR, "work", "release-assets", aTarget.asset), work)
+  pack(stage, aTarget.archive, work)
 }
 
 /** The archive holds fpc-main/ -- what lies in VendorsCore/fpc/fpc-main -- in a fixed order, with no owner and one time. */
-const pack = (aStage: string, aAsset: string, aWork: string): void => {
+const pack = (aStage: string, aArchive: Input, aWork: string): void => {
+  const asset = inputPath(aArchive, FPC_DIR)
   const root = resolve(aStage, "..")
   const files = filesUnder(aStage).map((aFile) => relative(root, join(aStage, aFile)))
   const list = join(aWork, "pack.list")
@@ -320,10 +335,10 @@ const pack = (aStage: string, aAsset: string, aWork: string): void => {
     const run = spawnSync(command, args, { encoding: "utf8", env: { ...process.env, TZ: "UTC", COPYFILE_DISABLE: "1" } })
     if (run.status !== 0) throw new Failure(6, `${command} failed: ${run.stderr ?? run.error?.message ?? ""}`)
   }
-  renameSync(`${tarPath}.gz`, aAsset)
-  const sha256 = createHash("sha256").update(readFileSync(aAsset)).digest("hex")
-  say(`Ready: ${aAsset}, ${files.length} files, ${statSync(aAsset).size} bytes`)
-  say(`sha256 ${sha256}`)
+  renameSync(`${tarPath}.gz`, asset)
+  const sha256 = createHash("sha256").update(readFileSync(asset)).digest("hex")
+  say(`Ready: ${asset}, ${files.length} files, ${statSync(asset).size} bytes`)
+  say(`sha256 ${sha256}${sha256 === aArchive.sha256 ? ", the pinned one" : `; the pinned one is ${aArchive.sha256} -- fpc-install.ts will refuse this archive`}`)
 }
 
 const main = async (aArgs: readonly string[]): Promise<void> => {

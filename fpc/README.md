@@ -6,7 +6,7 @@ This is the canonical location of the repository FPC workflow. The staged compil
 
 SharedPasCore no longer carries shared FPC configs or bootstrap helpers. Product-local compiler configs should live next to each product's own `build_x64.bat` entry point.
 
-All Windows x64 helper scripts live under `scripts\win_x64`. Linux x86_64 and macOS arm64 have one script, `scripts/fpc-build.ts` — see «Linux and macOS» below.
+All Windows x64 helper scripts live under `scripts\win_x64`. Linux x86_64 and macOS arm64 have `scripts/fpc-install.ts` (put the ready toolchain in place) and `scripts/fpc-build.ts` (build it) — see «Linux and macOS» below.
 
 ## Current staged toolchain
 
@@ -279,6 +279,8 @@ fpc_main_build.bat --skip-pack
 
 ## Linux and macOS
 
+`scripts/fpc-install.ts` is what the workspace's `bootstrap.sh` runs: it unpacks the ready archive into `fpc-main`. The archive is taken from `work/release-assets` when it is there, else downloaded from the release into that place (`FPC_RELEASE_URL` names another folder with the same files). Its sha256 is pinned in `fpc-build.ts`; any other file is refused, and a present `fpc-main` is replaced only by a compiler that already runs. `fpc-main/.archive-sha256` says which archive it came from, so a second run does nothing.
+
 `scripts/fpc-build.ts` builds the same revision with the same layout (`bin/<target>`, `units/<target>`) natively on Linux x86_64 and on macOS arm64. It downloads nothing: both inputs are local files whose sha256 is pinned in the script, and a missing one is named together with its place and origin.
 
 | Input | Place |
@@ -291,7 +293,7 @@ bun fpc-build.ts                       # build, check, pack
 bun fpc-build.ts --check-units DIR     # only the RELEASE=1 check of an existing units folder
 ```
 
-The result is `work/release-assets/fpc-main-linux-x86_64.tar.gz` or `fpc-main-darwin-aarch64.tar.gz`, holding `fpc-main/`; the script does not touch an installed `fpc-main`. Before packing it checks that every `.ppu` carries the release flag, that every build of the compiler in make's log has `-O2`, that the packages our products use are there, that no file names a folder of the building machine, and that `fpc` answers the pinned version and target. Two builds on one machine give the same archive, byte for byte. The sources, the bootstrap and make's log stay in `work/build-<target>` until the next run. Exit codes are listed at the top of the script.
+The result is `work/release-assets/fpc-main-linux-x86_64.tar.gz` or `fpc-main-darwin-aarch64.tar.gz`, holding `fpc-main/`; the script does not touch an installed `fpc-main`. When the new archive is meant to be used, pin its sha256 in `TARGETS` and upload it under the release named by `RELEASE_URL`. Before packing it checks that every `.ppu` carries the release flag, that every build of the compiler in make's log has `-O2`, that the packages our products use are there, that no file names a folder of the building machine, and that `fpc` answers the pinned version and target. Two builds on one machine give the same archive, byte for byte. The sources, the bootstrap and make's log stay in `work/build-<target>` until the next run. Exit codes are listed at the top of the script.
 
 An installed toolchain has no `fpc.cfg`: a project is built with `-n` and its own config.
 
